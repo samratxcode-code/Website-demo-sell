@@ -1,0 +1,6 @@
+{
+  "name": "UP FSDA Pharmacy Disclosure Portal",
+  "description": "Public disclosure portal for a retail medical store in Uttar Pradesh, India, compliant with UP FSDA circular FSDA/OC/2026-27/3208.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
