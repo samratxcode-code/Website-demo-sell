@@ -1,9 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-sans: "Lato", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+
+  --color-hero-deep: #064e3b;
+  --color-hero-bright: #047857;
+  --color-trust-gold: #d97706;
+  --color-trust-cream: #fef3c7;
+  --color-trust-ink: #92400e;
+  --color-status-verified: #15803d;
+  --color-status-verified-bg: #dcfce7;
+  --color-status-warning: #b45309;
+  --color-status-warning-bg: #fef3c7;
 }
 
 @layer base {
@@ -30,11 +40,11 @@
   }
 }
 
-/* Print stylesheet: outputs ONLY the clean A4/A5 counter QR poster */
+/* Print stylesheet for the hidden ?poster=true standee route */
 @media print {
   @page {
     size: auto;
-    margin: 12mm;
+    margin: 10mm;
   }
 
   html,
@@ -51,16 +61,9 @@
     display: none !important;
   }
 
-  .print-only-poster {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: calc(100vh - 24mm);
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    page-break-inside: avoid;
-    break-inside: avoid;
+  .poster-print-sheet {
+    border-width: 1.5px !important;
+    box-shadow: none !important;
+    margin: 0 auto !important;
   }
 }

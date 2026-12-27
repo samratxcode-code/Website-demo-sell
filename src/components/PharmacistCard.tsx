@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { BadgeCheck } from 'lucide-react';
+import { BadgeCheck, CheckCircle2 } from 'lucide-react';
 import { storeConfig } from '@/storeConfig';
 
 export function PharmacistCard() {
   const [photoError, setPhotoError] = useState(false);
+  const [showVerifiedBanner, setShowVerifiedBanner] = useState(false);
   const { pharmacist } = storeConfig;
 
   const initials = pharmacist.fullName
@@ -14,92 +15,72 @@ export function PharmacistCard() {
     .join('');
 
   return (
-    <section
-      id="pharmacist"
-      className="no-print flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 sm:p-6"
-    >
-      <div className="border-b border-slate-200 pb-4">
-        <p className="text-xs font-medium text-teal-800">
-          Qualified Dispensing Personnel
-        </p>
-        <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-900">
-          Registered Pharmacist
-        </h2>
-      </div>
-
-      {/* Portrait & Primary Identity */}
-      <div className="mt-5 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-teal-700/20 bg-teal-50 sm:h-28 sm:w-28">
-          {!photoError && pharmacist.photoUrl ? (
-            <img
-              src={pharmacist.photoUrl}
-              alt={`Portrait of registered pharmacist ${pharmacist.fullName}`}
-              referrerPolicy="no-referrer"
-              onError={() => setPhotoError(true)}
-              className="h-full w-full scale-105 object-cover object-top"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-teal-50 to-emerald-100 font-display text-2xl font-bold text-teal-800">
-              {initials}
-            </div>
-          )}
-        </div>
-
-        <div className="min-w-0">
-          <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-            {pharmacist.fullName}
-          </h3>
-          <p className="mt-0.5 text-sm font-medium text-slate-700">
-            {pharmacist.qualification}
-          </p>
-          <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-            <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-            <span>{pharmacist.verificationLabel}</span>
+    <div id="pharmacist" className="flex flex-col gap-3">
+      <article className="flex h-full flex-col gap-3.5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <header className="flex items-start gap-3.5">
+          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:h-24 sm:w-24">
+            {!photoError && pharmacist.photoUrl ? (
+              <img
+                src={pharmacist.photoUrl}
+                alt={`Registered pharmacist ${pharmacist.fullName}`}
+                referrerPolicy="no-referrer"
+                onError={() => setPhotoError(true)}
+                className="h-full w-full scale-110 object-cover object-top"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-emerald-50 font-display text-xl font-bold text-[#047857]">
+                {initials}
+              </div>
+            )}
           </div>
-        </div>
-      </div>
 
-      {/* Council Registration Details */}
-      <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <dt className="text-xs font-medium text-slate-500">
-            State Pharmacy Council Registration Number
-          </dt>
-          <dd className="mt-0.5 font-mono text-base font-semibold text-teal-800 tabular-nums">
-            {pharmacist.registrationNumber}
-          </dd>
-        </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-[16px] leading-snug font-bold text-slate-900">
+              {pharmacist.fullName}, {pharmacist.qualification}
+            </h3>
+            <p className="mt-0.5 text-xs leading-snug text-slate-600">
+              Registered Pharmacist • {pharmacist.councilName}
+            </p>
+            <div className="mt-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-bold text-[#15803d]">
+                <BadgeCheck className="h-3.5 w-3.5 shrink-0 fill-[#15803d] text-white" aria-hidden="true" />
+                <span>{pharmacist.verificationLabel}</span>
+              </span>
+            </div>
+          </div>
+        </header>
 
-        <div>
-          <dt className="text-xs font-medium text-slate-500">Registering Council</dt>
-          <dd className="mt-0.5 text-sm text-slate-800">{pharmacist.councilName}</dd>
-        </div>
+        <p className="text-[13px] leading-relaxed text-slate-600">
+          Supervision duty hours: <strong className="font-semibold text-slate-800 tabular-nums">{pharmacist.dutyHours}</strong>. Registered since{' '}
+          <span className="tabular-nums">{pharmacist.registeredSince}</span>.
+        </p>
 
-        <div>
-          <dt className="text-xs font-medium text-slate-500">Registration Valid Upto</dt>
-          <dd className="mt-0.5 text-sm font-semibold text-emerald-800 tabular-nums">
-            {pharmacist.renewalValidUpto}
-          </dd>
-        </div>
+        <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+          <span className="font-mono text-xs font-semibold text-slate-700 tabular-nums">
+            REG: {pharmacist.registrationNumber}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowVerifiedBanner((prev) => !prev)}
+            className="inline-flex min-h-[34px] items-center justify-center rounded-full bg-[#047857] px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#064e3b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+          >
+            Verify
+          </button>
+        </footer>
+      </article>
 
-        <div>
-          <dt className="text-xs font-medium text-slate-500">Registered Since</dt>
-          <dd className="mt-0.5 text-sm text-slate-800 tabular-nums">
-            {pharmacist.registeredSince}
-          </dd>
+      {showVerifiedBanner && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-[#15803d] bg-[#dcfce7] px-3.5 py-2.5 text-xs font-medium text-[#15803d]"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {pharmacist.councilName} record <strong className="font-mono font-semibold">#{pharmacist.registrationNumber}</strong> is active and valid through{' '}
+            <strong className="tabular-nums">{pharmacist.renewalValidUpto}</strong>.
+          </span>
         </div>
-
-        <div>
-          <dt className="text-xs font-medium text-slate-500">Supervision Duty Hours</dt>
-          <dd className="mt-0.5 text-sm text-slate-800 tabular-nums">
-            {pharmacist.dutyHours}
-          </dd>
-        </div>
-      </dl>
-
-      <p className="mt-auto pt-5 text-xs text-slate-500">
-        Prescription medicines are dispensed solely under the supervision of the registered pharmacist.
-      </p>
-    </section>
+      )}
+    </div>
   );
 }

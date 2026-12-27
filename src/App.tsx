@@ -1,73 +1,80 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { storeConfig } from '@/storeConfig';
 import { StoreHeader } from './components/StoreHeader';
 import { StoreOverview } from './components/StoreOverview';
 import { DrugLicenseCard } from './components/DrugLicenseCard';
 import { PharmacistCard } from './components/PharmacistCard';
 import { MedicineStockList } from './components/MedicineStockList';
-import { CounterQrSection, type PosterFormat } from './components/CounterQrSection';
 import { StoreFooter } from './components/StoreFooter';
 import { LicenseModal } from './components/LicenseModal';
-import { PrintableCounterPoster } from './components/PrintableCounterPoster';
+import { PosterPage } from './components/PosterPage';
 
-function resolvePortalUrl(): string {
+function getIsPosterMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('poster') === 'true';
+}
+
+function getCleanPublicUrl(): string {
   const override = storeConfig.publicUrlOverride.trim();
   if (override) return override;
-  if (typeof window !== 'undefined') {
-    const cleanPath = window.location.pathname === '/' ? '' : window.location.pathname;
-    return `${window.location.origin}${cleanPath}`;
-  }
-  return 'https://example.in';
+  if (typeof window === 'undefined') return 'https://example.in';
+
+  const url = new URL(window.location.href);
+  url.searchParams.delete('poster');
+  url.hash = '';
+  const query = url.searchParams.toString();
+  const path = url.pathname === '/' ? '' : url.pathname;
+  return `${url.origin}${path}${query ? `?${query}` : ''}`;
 }
 
 export default function App() {
   const [licenseModalOpen, setLicenseModalOpen] = useState(false);
-  const [posterFormat, setPosterFormat] = useState<PosterFormat>('a4');
-  const [portalUrl, setPortalUrl] = useState<string>(resolvePortalUrl);
+
+  const isPosterMode = useMemo(() => getIsPosterMode(), []);
+  const publicPortalUrl = useMemo(() => getCleanPublicUrl(), []);
 
   useEffect(() => {
-    document.title = `${storeConfig.store.exactName} — ${storeConfig.portalTitle}`;
-    setPortalUrl(resolvePortalUrl());
-  }, []);
+    document.title = isPosterMode
+      ? `Counter QR Poster — ${storeConfig.store.exactName}`
+      : `${storeConfig.store.exactName} — ${storeConfig.portalTitle}`;
+  }, [isPosterMode]);
+
+  if (isPosterMode) {
+    return <PosterPage portalUrl={publicPortalUrl} />;
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <StoreHeader />
 
-      <main className="no-print">
+      <main className="flex-1 pb-8">
         <StoreOverview />
 
-        <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-          {/* Drug License & Registered Pharmacist Side-by-Side on Desktop */}
-          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
-            <DrugLicenseCard onOpenPreview={() => setLicenseModalOpen(true)} />
-            <PharmacistCard />
-          </div>
-
-          {/* Searchable & Filterable Weekly Medicine Stock List */}
+        <div className="mx-auto mt-6 flex max-w-4xl flex-col gap-6 px-4 sm:px-6">
           <MedicineStockList />
 
-          {/* Printable Counter QR Code Section */}
-          <CounterQrSection
-            portalUrl={portalUrl}
-            posterFormat={posterFormat}
-            onPosterFormatChange={setPosterFormat}
-          />
+          <section aria-labelledby="credentials-heading" className="flex flex-col gap-3">
+            <h2
+              id="credentials-heading"
+              className="font-display text-[17px] font-bold text-slate-900 sm:text-lg"
+            >
+              License &amp; Pharmacist Credentials
+            </h2>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <PharmacistCard />
+              <DrugLicenseCard onOpenPreview={() => setLicenseModalOpen(true)} />
+            </div>
+          </section>
         </div>
       </main>
 
       <StoreFooter />
 
-      {/* Drug License Certificate Preview Modal */}
       <LicenseModal
         open={licenseModalOpen}
         onClose={() => setLicenseModalOpen(false)}
-      />
-
-      {/* Print-only A4/A5 Billing Counter Poster */}
-      <PrintableCounterPoster
-        portalUrl={portalUrl}
-        posterFormat={posterFormat}
       />
     </div>
   );

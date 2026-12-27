@@ -1,50 +1,63 @@
 import { useState } from 'react';
-import { Menu, Phone, X } from 'lucide-react';
+import { BadgeCheck, Cross, Menu, Phone, X } from 'lucide-react';
 import { storeConfig } from '@/storeConfig';
 
 const NAV_LINKS = [
-  { href: '#overview', label: 'Overview' },
-  { href: '#license', label: 'License' },
-  { href: '#pharmacist', label: 'Pharmacist' },
-  { href: '#stock-list', label: 'Stock List' },
-  { href: '#qr-poster', label: 'QR Poster' },
+  { href: '#overview', label: 'Store Overview & Status' },
+  { href: '#stock-list', label: `Weekly Stock List (${storeConfig.medicines.length})` },
+  { href: '#pharmacist', label: 'Registered Pharmacist' },
+  { href: '#license', label: 'Drug License Details' },
 ];
 
 export function StoreHeader() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-line Store Wordmark */}
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        {/* Brand Identity */}
         <a
           href="#overview"
-          className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 sm:text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          className="flex min-w-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
         >
-          {storeConfig.store.shortWordmark}
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#047857] text-white shadow-xs"
+            aria-hidden="true"
+          >
+            <Cross className="h-4.5 w-4.5 fill-current" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="font-display text-[15px] leading-tight font-bold text-slate-900 truncate sm:text-base">
+              {storeConfig.store.shortWordmark}
+            </span>
+            <span className="flex items-center gap-1 text-[11px] font-bold text-[#15803d]">
+              <BadgeCheck className="h-3.5 w-3.5 shrink-0 fill-[#15803d] text-white" aria-hidden="true" />
+              <span>Verified</span>
+            </span>
+          </span>
         </a>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Desktop Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600"
+          className="hidden md:flex items-center gap-5 text-[13px] font-semibold text-slate-600"
         >
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap shrink-0 py-1 transition-colors duration-150 hover:text-teal-800 hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
-            >
-              {item.label}
-            </a>
-          ))}
+          <a href="#stock-list" className="hover:text-[#047857] whitespace-nowrap">
+            Stock List
+          </a>
+          <a href="#pharmacist" className="hover:text-[#047857] whitespace-nowrap">
+            Pharmacist
+          </a>
+          <a href="#license" className="hover:text-[#047857] whitespace-nowrap">
+            License
+          </a>
         </nav>
 
-        {/* Zone 3: Single primary action */}
+        {/* Actions */}
         <div className="flex items-center gap-2 shrink-0">
           <a
             href={`tel:${storeConfig.store.phoneTel}`}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-teal-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:px-4"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#047857] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#064e3b] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
           >
             <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Call Store</span>
@@ -52,38 +65,45 @@ export function StoreHeader() {
 
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="portal-nav-drawer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-800 transition-colors hover:bg-slate-50 md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
           >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
+            {menuOpen ? (
+              <X className="h-4.5 w-4.5" aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-4.5 w-4.5" aria-hidden="true" />
             )}
           </button>
         </div>
       </div>
 
-      {/* Mobile navigation drawer */}
-      {mobileMenuOpen && (
+      {/* Mobile Slide-down Navigation Drawer */}
+      {menuOpen && (
         <nav
-          aria-label="Mobile navigation"
-          className="border-t border-slate-200 bg-white px-4 py-2 md:hidden"
+          id="portal-nav-drawer"
+          aria-label="Portal sections"
+          className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
         >
-          <div className="flex flex-col divide-y divide-slate-100">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex min-h-[44px] items-center text-sm font-medium text-slate-700 transition-colors hover:text-teal-800"
-              >
-                {item.label}
-              </a>
+          <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+            {NAV_LINKS.map((item, index) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`block px-4 py-2.5 text-[13px] transition-colors hover:bg-slate-50 ${
+                    index === 0
+                      ? 'bg-slate-50 font-bold text-[#047857]'
+                      : 'font-medium text-slate-800'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </nav>
       )}
     </header>
