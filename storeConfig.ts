@@ -49,6 +49,23 @@ export interface StoreConfig {
     timingsSummary: string;
     weeklyOff: string;
     googleMapsUrl: string;
+    storefrontPhotoUrl: string;
+    storefrontCaption: string;
+  };
+
+  coldChain: {
+    photoUrl: string;
+    title: string;
+    tempLabel: string;
+  };
+
+  complianceChecklist: string[];
+
+  helpline: {
+    title: string;
+    description: string;
+    tollFreeDisplay: string;
+    tollFreeTel: string;
   };
 
   drugLicense: {
@@ -112,6 +129,28 @@ export const storeConfig: StoreConfig = {
     weeklyOff: 'Open all 7 days',
     googleMapsUrl:
       'https://www.google.com/maps/search/?api=1&query=Gomti+Nagar+Lucknow+Uttar+Pradesh+226010',
+    storefrontPhotoUrl: '/src/assets/images/storefront_dispensing_counter_1798375867271.jpg',
+    storefrontCaption: 'Gomti Nagar Dispensing Counter',
+  },
+
+  coldChain: {
+    photoUrl: '/src/assets/images/cold_chain_refrigerator_1798375869306.jpg',
+    title: 'Cold Chain Unit • Insulin & Vaccines',
+    tempLabel: '3.8°C OK',
+  },
+
+  complianceChecklist: [
+    'Cold Chain Storage Active (2°C – 8°C)',
+    'Cash Memo & GST Billing Available',
+    'Original Drug License Displayed at Counter',
+  ],
+
+  helpline: {
+    title: 'UP FSDA Consumer Helpline',
+    description:
+      'Report overpricing, expired stock, or unbilled sales directly to the District Drug Inspector Office.',
+    tollFreeDisplay: '1800-180-5533',
+    tollFreeTel: '18001805533',
   },
 
   drugLicense: {

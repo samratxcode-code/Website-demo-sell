@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { href: '#stock-list', label: `Weekly Stock List (${storeConfig.medicines.length})` },
   { href: '#pharmacist', label: 'Registered Pharmacist' },
   { href: '#license', label: 'Drug License Details' },
+  { href: '#helpline', label: 'UP FSDA Consumer Helpline' },
 ];
 
 export function StoreHeader() {
@@ -50,6 +51,9 @@ export function StoreHeader() {
           </a>
           <a href="#license" className="hover:text-[#047857] whitespace-nowrap">
             License
+          </a>
+          <a href="#helpline" className="hover:text-[#047857] whitespace-nowrap">
+            Helpline
           </a>
         </nav>
 

@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pill, Search, X } from 'lucide-react';
 import { storeConfig, type StockStatus } from '@/storeConfig';
 
 type StatusFilter = 'all' | StockStatus;
+
+const INITIAL_VISIBLE_COUNT = 5;
 
 const STATUS_PILL_STYLES: Record<StockStatus, string> = {
   'In Stock': 'bg-[#dcfce7] text-[#15803d]',
@@ -13,6 +15,7 @@ const STATUS_PILL_STYLES: Record<StockStatus, string> = {
 export function MedicineStockList() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [expanded, setExpanded] = useState(false);
 
   const counts = useMemo(() => {
     const all = storeConfig.medicines.length;
@@ -36,6 +39,13 @@ export function MedicineStockList() {
       );
     });
   }, [searchQuery, statusFilter]);
+
+  const isDefaultUnfiltered = statusFilter === 'all' && !searchQuery.trim();
+  const canToggleExpand = isDefaultUnfiltered && filteredMedicines.length > INITIAL_VISIBLE_COUNT;
+  const visibleMedicines =
+    canToggleExpand && !expanded
+      ? filteredMedicines.slice(0, INITIAL_VISIBLE_COUNT)
+      : filteredMedicines;
 
   const filterChips: { value: StatusFilter; label: string }[] = [
     { value: 'all', label: `All (${counts.all})` },
@@ -137,31 +147,61 @@ export function MedicineStockList() {
           </button>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-          {filteredMedicines.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50/70 sm:items-center sm:px-5"
-            >
-              <div className="min-w-0">
-                <p className="text-[14px] leading-snug font-bold text-slate-900 sm:text-[15px]">
-                  {item.medicineName}
-                </p>
-                <p className="mt-0.5 text-xs leading-snug text-slate-500">
-                  <span className="font-semibold text-slate-700">{item.brandName}</span>
-                  <span className="mx-1.5 text-slate-300" aria-hidden="true">•</span>
-                  <span>{item.genericName}</span>
-                </p>
-              </div>
-
-              <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${STATUS_PILL_STYLES[item.status]}`}
+        <>
+          <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            {visibleMedicines.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-slate-50/70 sm:items-center sm:px-5"
               >
-                {item.status}
+                <div className="flex min-w-0 items-start gap-3 sm:items-center">
+                  <span
+                    className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#047857]/8 text-[#047857] sm:mt-0"
+                    aria-hidden="true"
+                  >
+                    <Pill className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] leading-snug font-bold text-slate-900 sm:text-[15px]">
+                      {item.medicineName}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                      <span className="font-semibold text-slate-700">{item.brandName}</span>
+                      <span className="mx-1.5 text-slate-300" aria-hidden="true">•</span>
+                      <span>{item.genericName}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${STATUS_PILL_STYLES[item.status]}`}
+                >
+                  {item.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {canToggleExpand && (
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              aria-expanded={expanded}
+              className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#047857] shadow-xs transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857]"
+            >
+              <span>
+                {expanded
+                  ? 'Show Fewer Medicines'
+                  : `Show All ${filteredMedicines.length} Medicines`}
               </span>
-            </li>
-          ))}
-        </ul>
+              {expanded ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </>
       )}
     </section>
   );

@@ -2,9 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { storeConfig } from '@/storeConfig';
 import { StoreHeader } from './components/StoreHeader';
 import { StoreOverview } from './components/StoreOverview';
+import { StorefrontQuickActions } from './components/StorefrontQuickActions';
+import { MedicineStockList } from './components/MedicineStockList';
 import { DrugLicenseCard } from './components/DrugLicenseCard';
 import { PharmacistCard } from './components/PharmacistCard';
-import { MedicineStockList } from './components/MedicineStockList';
+import { ColdChainAndChecklist } from './components/ColdChainAndChecklist';
+import { HelplineCard } from './components/HelplineCard';
 import { StoreFooter } from './components/StoreFooter';
 import { LicenseModal } from './components/LicenseModal';
 import { PosterPage } from './components/PosterPage';
@@ -51,7 +54,9 @@ export default function App() {
       <main className="flex-1 pb-8">
         <StoreOverview />
 
-        <div className="mx-auto mt-6 flex max-w-4xl flex-col gap-6 px-4 sm:px-6">
+        <div className="mx-auto mt-5 flex max-w-4xl flex-col gap-6 px-4 sm:mt-6 sm:px-6">
+          <StorefrontQuickActions />
+
           <MedicineStockList />
 
           <section aria-labelledby="credentials-heading" className="flex flex-col gap-3">
@@ -66,7 +71,11 @@ export default function App() {
               <PharmacistCard />
               <DrugLicenseCard onOpenPreview={() => setLicenseModalOpen(true)} />
             </div>
+
+            <ColdChainAndChecklist />
           </section>
+
+          <HelplineCard />
         </div>
       </main>
 
